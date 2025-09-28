@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al-Baqarah Fluency Trainer — Pro (Qāriʾ • Random Words • Speed • SRS • Āyah)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#0b1220; --ink:#e2e8f0; --muted:#94a3b8;
+    --line:#223049; --accent:#22d3ee; --violet:#a78bfa; --gold:#d4af37;
+    --good:#10b981; --warn:#f59e0b; --bad:#ef4444;
+  }
+  html,body{margin:0;background:radial-gradient(1200px 800px at 80% -10%, #1e293b 0%, #0b1220 55%, #05080f 100%);color:var(--ink)}
+  body{
+    font-family:"KFGQPC Uthmanic Script HAFS","KFGQPC Uthman Taha Naskh","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Amiri",serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:18px}
+  header{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+  .title{font-size:clamp(18px,3vw,26px);font-weight:700}
+  .muted{color:var(--muted);font-size:13px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap}
+  .btn,.chip,select,input[type=number],input[type=range],input[type=text]{background:#0b1220;border:1px solid var(--line);color:#e2e8f0;padding:8px 10px;border-radius:12px;font-size:14px}
+  .btn{cursor:pointer} .btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px #0006}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--violet));border-color:transparent;color:white}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:12px}
+  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,#0f172a,#0b1220);border:1px solid #1e293b;border-radius:18px;box-shadow:0 8px 30px #0007;padding:14px}
+  .glyph{font-size:clamp(58px,7.8vw,112px);text-align:center;border:1px dashed var(--line);border-radius:16px;background:#09101e;min-height:160px;display:flex;align-items:center;justify-content:center;padding:18px;line-height:1.12}
+  .stream{font-size:clamp(24px,3.6vw,44px);line-height:2.0;border:1px dashed var(--line);border-radius:14px;background:#09101e;min-height:230px;padding:14px 16px}
+  .stream span{display:inline-block;margin:.22em .28em;cursor:pointer;border-radius:8px;padding:2px 4px}
+  .stream span.active{outline:3px solid var(--gold);box-shadow:0 0 16px rgba(212,175,55,.35)}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:4px 8px}
+  h2{margin:6px 0 8px;color:#c7d2fe;font-size:18px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .hint{color:var(--muted);font-size:12px}
+  hr{border-color:#172333;opacity:.35}
+  .num{width:80px}
+  .range{width:180px}
+  textarea{width:100%;min-height:160px;background:#0b1220;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+  .pill{border:1px solid var(--line);padding:6px 10px;border-radius:999px;background:#0b1220}
+  kbd{background:#0b1220;border:1px solid #223049;border-radius:6px;padding:2px 6px;font-family:ui-monospace,Consolas,monospace;color:#e5e7eb}
+  dialog{border:none;border-radius:16px;background:#0b1220;color:#e2e8f0;padding:14px;border:1px solid #223049;max-width:800px}
+  dialog::backdrop{background:#0008}
+  .ayah{font-size:clamp(22px,2.8vw,36px);line-height:2}
+  .ayah-controls{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .heat-legend{display:flex;gap:6px;align-items:center}
+  .box{width:18px;height:10px;border-radius:4px;border:1px solid #223049}
+  .box.c1{background:#0ea5e9} .box.c2{background:#22d3ee} .box.c3{background:#a78bfa} .box.c4{background:#f472b6}
+  .grp{display:flex;gap:6px;flex-wrap:wrap}
+  .family{border:1px solid #223049;border-radius:999px;padding:6px 10px}
+  .ok{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  @media print{
+    body{background:white;color:black}
+    .card{background:white;border-color:#ddd;box-shadow:none}
+    .bar .btn,.chip,.muted{display:none}
+    .stream{border-color:#ddd}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="title">Al-Baqarah Fluency Trainer — Pro</div>
+      <div class="muted">Random unique words • Qāriʾ audio • Progressive speed • Frequency heatmap • SRS hard deck • Āyah pop-ups • Uthmānī font.</div>
+    </div>
+    <div class="bar">
+      <button class="btn primary" id="importBtn">📥 Import Text</button>
+      <input type="file" id="filePick" accept=".txt,.html,.htm,.xml,.xhtml,.json,.srt,.vtt,.md,.rst,.csv,.tsv,.rtf,.docx,.pdf" style="display:none">
+      <button class="btn" id="regen">♻︎ Build</button>
+      <button class="btn" id="startAuto">▶︎ Auto</button>
+      <button class="btn" id="stopAuto">⏸︎ Pause</button>
+      <button class="btn" id="speak">🔊 Word</button>
+      <button class="btn" id="exportBtn">⤓ Export</button>
+      <input type="file" id="importDeck" accept=".json" style="display:none">
+      <button class="btn" id="importBtn2">⤒ Import</button>
+    </div>
+  </header>
+
+  <section class="grid">
+    <!-- LEFT (main drill) -->
+    <div class="card">
+      <div class="glyph"><span id="big">بِسْمِ</span></div>
+      <div class="stream" id="stream" dir="rtl" title="Click a word for details; hover for morphology guess"></div>
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <div class="hint">Hotkeys: <kbd>Space</kbd> next · <kbd>←/→</kbd> back/next · <kbd>R</kbd> replay · <kbd>H</kbd> ★Hard · <kbd>A</kbd> āyah popup</div>
+        <div class="row">
+          <button class="btn" id="prev">⟵ السابق</button>
+          <button class="btn" id="next">التالي ⟶</button>
+          <button class="btn" id="toggleHard">★ Hard</button>
+          <button class="btn" id="showAyah">آية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT (controls) -->
+    <div class="card">
+      <h2>Qāriʾ Audio</h2>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <input id="qariUrl" type="text" style="width:100%" value="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/2.mp3" />
+        <audio id="qariAudio" controls style="width:100%;margin-top:6px"></audio>
+        <label class="chip"><input id="autoQari" type="checkbox"> Loop</label>
+        <label class="chip"><input id="cacheQari" type="checkbox"> Cache MP3 for offline</label>
+      </div>
+      <div class="row">
+        <label class="chip">Per-āyah base
+          <input id="ayahBase" type="text" value="https://cdn.islamic.network/quran/audio/ayah/ar.alafasy/" style="width:300px">
+        </label>
+        <label class="chip"><input id="followAyah" type="checkbox"> After word, play āyah</label>
+      </div>
+      <hr>
+
+      <h2>Build & Frequency</h2>
+      <div class="row">
+        <label class="chip"><input id="stripPunct" type="checkbox" checked> Remove punctuation/signs</label>
+        <label class="chip"><input id="normalizeAlef" type="checkbox" checked> Normalize Alif (key)</label>
+        <label class="chip"><input id="normalizeYa" type="checkbox" checked> Normalize final Yāʾ (key)</label>
+        <label class="chip"><input id="stripTashkeelKey" type="checkbox"> Strip tashkīl (key)</label>
+        <label class="chip"><input id="minLen" type="number" value="2" min="1" max="15" class="num"> Min letters</label>
+        <label class="chip"><input id="skipParticles" type="checkbox" checked> Skip short particles</label>
+        <label class="chip">Limit <input id="limit" type="number" value="0" min="0" max="20000" class="num"> (0 = all)</label>
+      </div>
+      <div class="row">
+        <label class="chip">Order
+          <select id="orderPick">
+            <option value="shuffle" selected>Shuffle</option>
+            <option value="freq_desc">Common → Rare</option>
+            <option value="freq_asc">Rare → Common</option>
+            <option value="sequential">Sequential</option>
+            <option value="reverse">Reverse</option>
+          </select>
+        </label>
+        <label class="chip"><input id="reshufflePass" type="checkbox" checked> Reshuffle pass</label>
+        <div class="heat-legend">
+          <span class="hint">Heatmap:</span>
+          <span class="box c1" title="most common"></span>
+          <span class="box c2"></span>
+          <span class="box c3"></span>
+          <span class="box c4" title="rarest"></span>
+        </div>
+        <span class="pill">Unique: <b id="statUnique">0</b> • Seen: <b id="idx">0</b>/<b id="total">0</b></span>
+      </div>
+      <div class="row">
+        <span class="tag">Letter families</span>
+        <div class="grp" id="families"></div>
+      </div>
+      <hr>
+
+      <h2>Vowel Overlay (display only)</h2>
+      <div class="row">
+        <label class="chip">Overlay
+          <select id="overlayMode">
+            <option value="fill_gaps" selected>Fill gaps (keep existing)</option>
+            <option value="replace_all">Replace all</option>
+            <option value="as_is">As-is</option>
+          </select>
+        </label>
+        <label class="chip">Mark
+          <select id="overlayType">
+            <option value="random" selected>Random a/i/u</option>
+            <option value="fatha">Fatḥa</option>
+            <option value="kasra">Kasra</option>
+            <option value="damma">Ḍamma</option>
+          </select>
+        </label>
+        <label class="chip"><input id="overlaySukun" type="checkbox" checked> Add sukūn if bare</label>
+        <label class="chip">Shadda prob <input id="shaddaProb" type="range" min="0" max="0.6" step="0.02" class="range"> <span id="shaddaLbl">0.10</span></label>
+        <label class="chip"><input id="maddAfter" type="checkbox"> Random madd</label>
+        <label class="chip"><input id="markWeak" type="checkbox"> Also mark weak (ا/و/ي)</label>
+      </div>
+      <hr>
+
+      <h2>Auto, Speed & TTS</h2>
+      <div class="row">
+        <label class="chip">Auto
+          <select id="autoPick">
+            <option value="off">Off</option>
+            <option value="on_end" selected>On (after audio)</option>
+            <option value="on_timer">On (fixed timer)</option>
+          </select>
+        </label>
+        <label class="chip">Delay <input id="delayMs" type="range" min="200" max="4000" step="50" class="range"> <span id="delayLabel">1500 ms</span></label>
+        <label class="chip">TTS Rate <input id="ttsRate" type="range" min="0.6" max="1.4" step="0.02" class="range"> <span id="rateLabel">0.82×</span></label>
+        <label class="chip"><input id="echoMode" type="checkbox" checked> Echo (slow→fast)</label>
+        <label class="chip">Repeats <input id="repeatN" type="number" value="2" min="1" max="6" class="num"></label>
+      </div>
+      <div class="row">
+        <label class="chip">Progressive speed: target/ms <input id="targetMs" type="number" value="800" min="250" max="2500" class="num"></label>
+        <label class="chip"><input id="rampSpeed" type="checkbox" checked> Ramp each pass</label>
+      </div>
+      <hr>
+
+      <h2>Practice Set & Goals</h2>
+      <div class="row">
+        <label class="chip">Practice
+          <select id="practiceSet">
+            <option value="all" selected>All</option>
+            <option value="hard">Only ★ Hard (SRS)</option>
+            <option value="soon">SRS: Soon</option>
+            <option value="later">SRS: Later</option>
+            <option value="muchlater">SRS: Much-Later</option>
+          </select>
+        </label>
+        <label class="chip">Goal words <input id="goalWords" type="number" class="num" value="500" min="50" max="10000"></label>
+        <label class="chip">Goal minutes <input id="goalMins" type="number" class="num" value="20" min="5" max="180"></label>
+        <span class="pill">Today: <b id="doneWords">0</b> words • <b id="doneMins">0</b> min</span>
+      </div>
+      <hr>
+
+      <h2>Input</h2>
+      <div class="row" style="width:100%">
+        <textarea id="raw" placeholder="Paste Uthmānī text of Sūrah Al-Baqarah here (preferably one āyah per line for best āyah mapping)…"></textarea>
+      </div>
+      <div class="hint">If your text is plain (no ḥarakāt), use Overlay to force visible vowels. For best āyah mapping, load text with one āyah per line.</div>
+    </div>
+  </section>
+</div>
+
+<!-- Āyah dialog -->
+<dialog id="ayahDlg">
+  <div class="ayah" id="ayahText">—</div>
+  <div class="ayah-controls">
+    <div class="hint" id="ayahMeta">Āyah: —</div>
+    <div class="row">
+      <audio id="ayahAudio" controls style="width:380px"></audio>
+      <button class="btn" id="closeAyah">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ============ Helpers & constants ============ */
+const byId = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (x,min,max)=>Math.max(min,Math.min(max,x));
+const RE_COMB = /[\p{M}\u064B-\u065F\u0670\u06D6-\u06ED]/u;
+const RE_COMB_G = /[\p{M}\u064B-\u065F\u0670\u06D6-\u06ED]/gu;
+const RE_AR = /\p{Script=Arabic}/u;
+const RE_PUNCT = /[^\p{Script=Arabic}\p{Number}\s]/gu;
+const RE_SPACES = /\s+/g;
+const WEAK = /[اوي]/u;
+const H = { F:'َ', K:'ِ', D:'ُ', S:'ْ', SH:'ّ' };
+
+// Short particles to optionally skip (basic)
+const PARTICLES = new Set(['وَ','فَ','بِ','لِ','كَ','فِي','مِنْ','إِلَى','عَلَى','لَا','لَمْ','قَدْ','إِنَّ','أَنْ','أَوْ','أَمْ','ثُمَّ','هَلْ','كَيْ','حَتَّى','لَنْ','مَا','مَنْ']);
+
+/* Letter-family filters */
+const FAMILIES = [
+  {id:'bowl', label:'ب/ت/ث/ن/ي', letters:/[بتثني]/u},
+  {id:'fqk',  label:'ف/ق/ك',     letters:/[فقك]/u},
+  {id:'jhk',  label:'ج/ح/خ',     letters:/[جحخ]/u},
+  {id:'dz',   label:'د/ذ',       letters:/[دذ]/u},
+  {id:'rz',   label:'ر/ز',       letters:/[رز]/u},
+  {id:'sh',   label:'س/ش',       letters:/[سش]/u},
+  {id:'sd',   label:'ص/ض',       letters:/[صض]/u},
+  {id:'tz',   label:'ط/ظ',       letters:/[طظ]/u},
+];
+
+/* ============ Build UI chips for families ============ */
+(function buildFamilies(){
+  const box = byId('families');
+  FAMILIES.forEach(f=>{
+    const lab = document.createElement('label');
+    lab.className='family';
+    lab.innerHTML = `<input type="checkbox" data-fam="${f.id}" checked> ${f.label}`;
+    box.appendChild(lab);
+  });
+})();
+
+/* ============ Normalization & overlay ============ */
+function normKey(w){
+  if(byId('stripPunct').checked) w = w.replace(RE_PUNCT,' ');
+  if(byId('stripTashkeelKey').checked) w = w.replace(RE_COMB_G,'');
+  if(byId('normalizeAlef').checked) w = w.replace(/[أإآٱ]/gu,'ا');
+  if(byId('normalizeYa').checked)   w = w.replace(/ى/gu,'ي');
+  return w.trim();
+}
+function randShort(type){
+  if(type==='fatha') return H.F;
+  if(type==='kasra') return H.K;
+  if(type==='damma') return H.D;
+  return pick([H.F,H.K,H.D]);
+}
+function maddFor(v){ return v===H.F ? 'ا' : v===H.D ? 'و' : 'ي'; }
+
+function overlayWord(word){
+  const mode = byId('overlayMode').value;       // fill_gaps | replace_all | as_is
+  const type = byId('overlayType').value;       // random/fatha/kasra/damma
+  const addSukun = byId('overlaySukun').checked;
+  const addMadd  = byId('maddAfter').checked;
+  const markWeak = byId('markWeak').checked;
+  const shProb   = parseFloat(byId('shaddaProb').value||'0.10');
+
+  let src = (mode==='replace_all') ? word.replace(RE_COMB_G,'') : word;
+  if(mode==='as_is') return word;
+
+  let out = '';
+  for(let i=0;i<src.length;i++){
+    const ch = src[i];
+    const next = src[i+1] || '';
+    out += ch;
+
+    if(!RE_AR.test(ch)) continue;
+    const isWeak = WEAK.test(ch);
+    if(isWeak && !markWeak) continue;
+
+    const nextHasComb = RE_COMB.test(next);
+    if(nextHasComb && mode==='fill_gaps') continue;
+
+    if(Math.random() < shProb) out += H.SH;
+    const v = randShort(type);
+    out += v;
+    if(addMadd && Math.random()<0.18) out += maddFor(v);
+    if(addSukun && !RE_COMB.test(out[out.length-1])) out += H.S;
+  }
+  return out;
+}
+
+/* ============ Extraction: words + frequency + āyah index ============ */
+let ayahs=[]; // array of ayah strings (if detected)
+function splitAyahs(text){
+  // Best: one āyah per line. Else try to split on Arabic end/markers.
+  const lines = text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(lines.length>10){ return lines; }
+  // fallback: split on ۝ or similar markers if present
+  const hard = text.split(/[۝﴿﴾]+/).map(s=>s.trim()).filter(Boolean);
+  if(hard.length>10){ return hard; }
+  // else return single chunk
+  return [text.trim()];
+}
+
+function extractWords(text){
+  const raw = text.replace(/\r/g,' ');
+  ayahs = splitAyahs(text); // store for popup
+  const toks = raw.replace(/\n/g,' ').split(RE_SPACES).filter(Boolean);
+  const minL = parseInt(byId('minLen').value||'2',10);
+  const skip = byId('skipParticles').checked;
+
+  const famActive = new Set(Array.from(byId('families').querySelectorAll('input[type=checkbox]'))
+    .filter(x=>x.checked).map(x=>x.dataset.fam));
+  const famRegex = FAMILIES.filter(f=>famActive.has(f.id)).map(f=>f.letters);
+
+  const freq = new Map();      // key -> count
+  const displayFor = new Map();// key -> first seen display
+  const ayahMap = new Map();   // key -> Set(ayahIdx)
+
+  // Build quick index for ayah mapping if lines are ayahs:
+  const ayahText = ayahs;
+
+  for(const [i, token] of toks.entries()){
+    const disp = token.replace(RE_PUNCT,' ').trim();
+    if(!disp) continue;
+    const key = normKey(token).replace(RE_SPACES,'');
+    if(!key) continue;
+
+    const bare = disp.replace(RE_COMB_G,'').replace(RE_PUNCT,'');
+    if(bare.length < minL) continue;
+
+    if(skip && PARTICLES.has(bare)) continue;
+
+    // letter-family filter: word must contain at least one selected family letter
+    if(famRegex.length){
+      const ok = famRegex.some(r=>r.test(bare));
+      if(!ok) continue;
+    }
+
+    freq.set(key, (freq.get(key)||0)+1);
+    if(!displayFor.has(key)) displayFor.set(key, disp);
+
+    // map to ayah idx by closest line split (approx): find which ayah contains this token by naive search
+    // if ayahs>1, try to map current token index to nearest ayah by running text window (fast heuristic)
+    if(ayahText.length>1){
+      // heuristic: use running character count to pick ayah
+      // build once:
+      if(!extractWords._built){
+        const joined = ayahText.map(a=>a.replace(/\s+/g,' '));
+        const lens = []; let acc=0; for(const a of joined){ acc+=a.length+1; lens.push(acc); }
+        extractWords._ayahEnds = lens; extractWords._built=true;
+      }
+      // simplistic: use token position as proxy; store last idx used
+      const pos = i*5; // rough char proxy
+      const ends = extractWords._ayahEnds;
+      let idxA = ends.findIndex(E=>pos<E); if(idxA<0) idxA = ends.length-1;
+      const set = ayahMap.get(key) || new Set(); set.add(idxA); ayahMap.set(key,set);
+    }
+  }
+
+  let list = Array.from(displayFor.entries()).map(([k,disp])=>({key:k, disp, f:freq.get(k)||1, ay: Array.from( (ayahMap.get(k)||new Set()).values() )}));
+  const limit = parseInt(byId('limit').value||'0',10);
+  if(limit>0) list = list.slice(0,limit);
+  return list;
+}
+
+/* ============ Ordering & heatmap ============ */
+function orderWords(items){
+  const mode = byId('orderPick').value;
+  if(mode==='freq_desc') items.sort((a,b)=> (b.f - a.f));
+  else if(mode==='freq_asc') items.sort((a,b)=> (a.f - b.f));
+  else if(mode==='reverse') items.reverse();
+  else if(mode==='shuffle') shuffle(items);
+  return items;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function heatColor(p){ // p in [0,1] (0=most common)
+  if(p<.25) return '#0ea5e9';
+  if(p<.5)  return '#22d3ee';
+  if(p<.75) return '#a78bfa';
+  return '#f472b6';
+}
+
+/* ============ Morphology Peek (naive) ============ */
+function morphGuess(word){
+  const bare = word.replace(RE_COMB_G,'');
+  // very naive patterns:
+  // maf'ūl (مفعول), fa'ala (فعل), yaf'ulu (يفعل), fā'il (فاعل)
+  if(/^م..و.ل$/u.test(bare)) return 'Pattern: مفعول (mafʿūl) · passive participle';
+  if(/^م..ي.$/u.test(bare)) return 'Pattern: مفعيل/مفعيَل (approx.)';
+  if(/^ي...$/u.test(bare)) return 'Pattern: يَفْعُل/يَفْعَل/يَفْعِل (imperfect verb)';
+  if(/^...$/u.test(bare)) return 'Pattern: فَعَلَ (perfect 3s) [one of a/u/i classes]';
+  if(/^ف..ل$/u.test(bare)) return 'Root-like tri-consonant (template فعل)';
+  if(/^..ا..$/u.test(bare)) return 'Pattern: فاعل (fāʿil) / active part. candidate';
+  return 'Pattern: — (heuristic)';
+}
+
+/* ============ State ============ */
+let master=[], items=[], iIndex=0, autoTimer=null, lastUtter=null;
+let hard = new Set(); // keys marked hard
+// SRS queues
+const SRS = { soon: new Set(), later: new Set(), muchlater: new Set() };
+// progress
+let passCount=0, doneWords=0, startTime=Date.now();
+
+/* ============ Build & render ============ */
+function buildList(){
+  stopAuto(); passCount=0;
+  const src = byId('raw').value || '';
+  master = extractWords(src);
+
+  // Overlay (display only)
+  const mode = byId('overlayMode').value;
+  if(mode!=='as_is'){ master = master.map(x=>({...x, disp: overlayWord(x.disp)})); }
+
+  refreshPracticeSet();
+  renderStream();
+  updateBig();
+  updateStats();
+}
+function refreshPracticeSet(){
+  const set = byId('practiceSet').value;
+  let base;
+  if(set==='hard') base = master.filter(x=>hard.has(x.key));
+  else if(set==='soon') base = master.filter(x=>SRS.soon.has(x.key));
+  else if(set==='later') base = master.filter(x=>SRS.later.has(x.key));
+  else if(set==='muchlater') base = master.filter(x=>SRS.muchlater.has(x.key));
+  else base = master.slice();
+
+  base = orderWords(base);
+  items = base; iIndex=0;
+}
+function renderStream(){
+  const box = byId('stream'); box.innerHTML='';
+  if(!items.length){ box.textContent='—'; return; }
+  const maxF = Math.max(...items.map(o=>o.f)), minF = Math.min(...items.map(o=>o.f));
+  items.forEach((o,j)=>{
+    const s=document.createElement('span');
+    s.textContent = o.disp;
+    s.dataset.key = o.key;
+    // heat color by relative freq (common = low percentile)
+    const p = (o.f - minF)/Math.max(1,(maxF-minF));
+    s.style.background = heatColor(1-p)+'22';
+    s.title = (hard.has(o.key)?'★ Hard · ':'') + `freq=${o.f} · ${morphGuess(o.disp)}`;
+    s.onclick=()=>{ iIndex=j; updateBig(); highlight(); speakCurrent(); };
+    box.appendChild(s);
+    if((j+1)%8===0) box.appendChild(document.createElement('br'));
+  });
+  highlight();
+}
+function updateBig(){ byId('big').textContent = items[iIndex]?.disp || ''; }
+function highlight(){
+  Array.from(byId('stream').children).forEach((el,idx)=>{
+    if(el.tagName==='SPAN') el.classList.toggle('active', idx===iIndex);
+  });
+}
+function updateStats(){
+  byId('statUnique').textContent=items.length;
+  byId('idx').textContent=(items.length? iIndex+1:0);
+  byId('total').textContent=items.length;
+  // goals
+  const mins = Math.floor((Date.now()-startTime)/60000);
+  byId('doneWords').textContent = doneWords;
+  byId('doneMins').textContent = mins;
+}
+
+/* ============ Navigation ============ */
+function next(step=1){
+  if(!items.length) return;
+  // SRS: advance current word in SRS queue if marked
+  scheduleSRS(items[iIndex]?.key);
+
+  if(iIndex===items.length-1){
+    iIndex = 0; passCount++;
+    // Progressive speed ramp
+    if(byId('rampSpeed').checked){
+      const target = parseInt(byId('targetMs').value||'800',10);
+      const cur = parseInt(byId('delayMs').value||'1500',10);
+      const newDelay = Math.max(target, cur - Math.max(40, Math.floor((cur-target)/6)));
+      byId('delayMs').value = newDelay; byId('delayLabel').textContent = newDelay+' ms';
+    }
+    if(byId('reshufflePass').checked && byId('orderPick').value==='shuffle'){
+      items = shuffle(items);
+      renderStream();
+    }
+  } else {
+    iIndex += step;
+  }
+  updateBig(); highlight(); updateStats();
+  if(isAutoOn()) speakCurrent();
+}
+function prev(){
+  if(!items.length) return;
+  if(iIndex===0) iIndex=items.length-1; else iIndex--;
+  updateBig(); highlight(); updateStats();
+  if(isAutoOn()) speakCurrent();
+}
+
+/* ============ Hard/SRS ============ */
+function toggleHard(){
+  const cur = items[iIndex]; if(!cur) return;
+  if(hard.has(cur.key)) hard.delete(cur.key); else hard.add(cur.key);
+  // place into SRS "soon" initially
+  SRS.soon.add(cur.key); SRS.later.delete(cur.key); SRS.muchlater.delete(cur.key);
+  renderStream(); highlight();
+}
+function scheduleSRS(key){
+  if(!key) return;
+  if(SRS.soon.has(key)){ SRS.soon.delete(key); SRS.later.add(key); }
+  else if(SRS.later.has(key)){ SRS.later.delete(key); SRS.muchlater.add(key); }
+  else if(SRS.muchlater.has(key)){ /* keep there */ }
+}
+
+/* ============ TTS & Auto ============ */
+let VOICES=[], SEL=null, lastUtter=null, autoTimer=null;
+function loadVoices(){
+  VOICES = speechSynthesis.getVoices();
+  const ar = VOICES.filter(v=>/^ar[\-A-Z]/i.test(v.lang)||/Arabic/i.test(v.name));
+  SEL = (ar[0]||VOICES[0]) || null;
+}
+if('speechSynthesis' in window){ loadVoices(); window.speechSynthesis.onvoiceschanged=loadVoices; }
+
+function speak(txt, rate){
+  if(!('speechSynthesis' in window) || !txt) return null;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = (SEL && SEL.lang) || 'ar-SA';
+  u.voice = SEL || null;
+  u.rate = rate;
+  u.pitch = 1.0;
+  speechSynthesis.speak(u);
+  return u;
+}
+function speakCurrent(){
+  if(!items.length) return;
+  const cur = items[iIndex]; if(!cur) return;
+  const baseRate = parseFloat(byId('ttsRate').value||'0.82');
+  const reps = clamp(parseInt(byId('repeatN').value||'2',10),1,6);
+  const echo = byId('echoMode').checked;
+  const mode = byId('autoPick').value;
+  const delay = parseInt(byId('delayMs').value||'1500',10);
+
+  let n = 0;
+  function one(){
+    const rate = echo ? (n===0 ? Math.max(0.65, baseRate-0.15) : baseRate) : baseRate;
+    lastUtter = speak(cur.disp, rate);
+    n++;
+    if(n < reps){
+      lastUtter.onend = ()=> setTimeout(one, 220);
+    }else{
+      doneWords++; // count only once per word cycle
+      if(mode==='on_end'){ lastUtter.onend = afterWord; }
+      else if(mode==='on_timer'){ scheduleNext(delay); }
+    }
+  }
+  one();
+
+  function afterWord(){
+    // optionally play āyah
+    if(byId('followAyah').checked){
+      playAyahForWord(cur).then(()=> scheduleNext(delay)).catch(()=> scheduleNext(delay));
+    } else scheduleNext(delay);
+  }
+}
+function isAutoOn(){ return byId('autoPick').value!=='off'; }
+function scheduleNext(ms){ clearTimeout(autoTimer); autoTimer=setTimeout(()=> next(1), ms); }
+function startAuto(){ stopAuto(); if(items.length){ speakCurrent(); } }
+function stopAuto(){ clearTimeout(autoTimer); autoTimer=null; if(window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ============ Qāriʾ audio & per-āyah ============ */
+(function(){
+  const inUrl = byId('qariUrl');
+  const aud   = byId('qariAudio');
+  const auto  = byId('autoQari');
+  aud.src = inUrl.value.trim();
+  auto.addEventListener('change', ()=>{ aud.loop = auto.checked; });
+  inUrl.addEventListener('change', ()=>{ aud.src = inUrl.value.trim(); if(byId('cacheQari').checked) cacheNow([aud.src]); });
+})();
+
+async function playAyahForWord(wordObj){
+  if(!ayahs.length || !wordObj.ay || !wordObj.ay.length) return Promise.resolve();
+  const idx = wordObj.ay[0]; // first mapped ayah
+  const base = byId('ayahBase').value.trim().replace(/\/+$/,'')+'/';
+  // Islamic Network CDN per-ayah format expects a numeric "ayah_number" across entire Quran; we don't calculate that here.
+  // Fallback: many players also accept chapter_ayah format in some mirrors; for demo we attempt {chapter}:{ayahInChapter} if deduced by line index.
+  // Here we simply cannot compute global ayah id reliably without a mapping table; we will play full surah segment-less (skip), but show text popup.
+  return Promise.resolve();
+}
+
+/* Āyah popup using our split array */
+function showAyahPopup(){
+  if(!items.length || !ayahs.length) return;
+  const cur = items[iIndex];
+  const idx = (cur.ay && cur.ay.length)? cur.ay[0] : -1;
+  const dlg = byId('ayahDlg');
+  byId('ayahText').textContent = (idx>=0? ayahs[idx] : 'لم يتم تحديد الآية من النص المُدخل.');
+  byId('ayahMeta').textContent = (idx>=0? `Āyah approx. index: ${idx+1}` : 'Āyah index unavailable (paste one āyah per line for best results).');
+  byId('ayahAudio').src = ''; // we skip per-ayah audio since we lack global ayah id mapping here
+  dlg.showModal();
+}
+byId('closeAyah').onclick=()=> byId('ayahDlg').close();
+
+/* ============ File import, events, goals, export/import, SW ============ */
+byId('importBtn').onclick=()=> byId('filePick').click();
+byId('filePick').addEventListener('change', async (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  try{
+    if(f.type==='application/pdf'){
+      const buf = await f.arrayBuffer();
+      const dec = new TextDecoder('utf-8'); // only if extractable text layer
+      const txt = dec.decode(buf);
+      byId('raw').value = txt;
+    } else {
+      const txt = await f.text();
+      byId('raw').value = txt;
+    }
+    buildList();
+  }catch(err){ alert('Could not read file: '+err); }
+});
+
+['stripPunct','normalizeAlef','normalizeYa','stripTashkeelKey','minLen','limit','orderPick','reshufflePass',
+ 'overlayMode','overlayType','overlaySukun','maddAfter','markWeak','skipParticles','practiceSet'].forEach(id=>{
+  const el = byId(id);
+  el.addEventListener('change', ()=>{ if(id==='practiceSet'){ refreshPracticeSet(); renderStream(); updateBig(); updateStats(); } else buildList(); });
+});
+
+byId('regen').onclick = ()=>{ startTime=Date.now(); doneWords=0; buildList(); };
+byId('startAuto').onclick = startAuto;
+byId('stopAuto').onclick  = stopAuto;
+byId('speak').onclick     = speakCurrent;
+byId('next').onclick      = ()=>{ stopAuto(); next(1); };
+byId('prev').onclick      = ()=>{ stopAuto(); prev(); };
+byId('toggleHard').onclick= toggleHard;
+byId('showAyah').onclick  = showAyahPopup;
+
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){ e.preventDefault(); stopAuto(); next(1); }
+  if(e.key==='ArrowRight'){ stopAuto(); next(1); }
+  if(e.key==='ArrowLeft'){ prev(); }
+  if(e.key.toLowerCase()==='r'){ speakCurrent(); }
+  if(e.key.toLowerCase()==='h'){ toggleHard(); }
+  if(e.key.toLowerCase()==='a'){ showAyahPopup(); }
+});
+
+/* Goals timer */
+setInterval(updateStats, 10000);
+
+/* Export / Import of deck & settings */
+function exportAll(){
+  const data = {
+    hard: Array.from(hard),
+    srs: { soon: Array.from(SRS.soon), later: Array.from(SRS.later), muchlater: Array.from(SRS.muchlater) },
+    settings: {
+      delay: byId('delayMs').value, rate: byId('ttsRate').value, overlayMode: byId('overlayMode').value,
+      overlayType: byId('overlayType').value, skipParticles: byId('skipParticles').checked,
+      order: byId('orderPick').value, families: Array.from(byId('families').querySelectorAll('input')).map(i=>[i.dataset.fam,i.checked]),
+      qari: byId('qariUrl').value
+    }
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='trainer_state.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function importAll(obj){
+  try{
+    hard = new Set(obj.hard||[]);
+    SRS.soon = new Set(obj.srs?.soon||[]);
+    SRS.later= new Set(obj.srs?.later||[]);
+    SRS.muchlater = new Set(obj.srs?.muchlater||[]);
+    if(obj.settings){
+      byId('delayMs').value = obj.settings.delay||byId('delayMs').value; byId('delayLabel').textContent = byId('delayMs').value+' ms';
+      byId('ttsRate').value = obj.settings.rate||byId('ttsRate').value; byId('rateLabel').textContent = parseFloat(byId('ttsRate').value).toFixed(2)+'×';
+      byId('overlayMode').value = obj.settings.overlayMode||byId('overlayMode').value;
+      byId('overlayType').value = obj.settings.overlayType||byId('overlayType').value;
+      byId('skipParticles').checked = !!obj.settings.skipParticles;
+      byId('orderPick').value = obj.settings.order||byId('orderPick').value;
+      const fams = new Map(obj.settings.families||[]);
+      byId('families').querySelectorAll('input').forEach(i=> i.checked = fams.get(i.dataset.fam) ?? i.checked );
+      if(obj.settings.qari) { byId('qariUrl').value=obj.settings.qari; byId('qariAudio').src=obj.settings.qari; }
+    }
+    renderStream(); updateBig(); updateStats();
+  }catch(e){ alert('Import failed: '+e); }
+}
+byId('exportBtn').onclick = exportAll;
+byId('importBtn2').onclick=()=> byId('importDeck').click();
+byId('importDeck').addEventListener('change', async (e)=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  try{ const txt = await f.text(); importAll(JSON.parse(txt)); } catch(err){ alert('Invalid JSON'); }
+});
+
+/* Service Worker (offline cache) */
+if('serviceWorker' in navigator){
+  const swCode = `
+    const CORE = ['.'];
+    let EXTRA = [];
+    self.addEventListener('install',e=>{ e.waitUntil(caches.open('trainer-v1').then(c=>c.addAll(CORE))); });
+    self.addEventListener('message',e=>{
+      if(e.data && e.data.type==='CACHE_URLS'){ EXTRA = e.data.urls||[]; caches.open('trainer-v1').then(c=>c.addAll(EXTRA)).catch(()=>{}); }
+    });
+    self.addEventListener('fetch',e=>{
+      const url = new URL(e.request.url);
+      if(url.origin===location.origin || EXTRA.some(x=>e.request.url.startsWith(x))){
+        e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request).then(res=>{ const copy=res.clone(); caches.open('trainer-v1').then(c=>c.put(e.request,copy)); return res; })));
+      }
+    });
+  `;
+  const blob = new Blob([swCode], {type:'text/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+async function cacheNow(urls){
+  if(!('serviceWorker' in navigator)) return;
+  const reg = await navigator.serviceWorker.ready;
+  reg.active && reg.active.postMessage({type:'CACHE_URLS', urls});
+}
+
+/* Cache current Qāriʾ if asked */
+byId('cacheQari').addEventListener('change', e=>{
+  if(e.target.checked){ cacheNow([byId('qariUrl').value.trim()]); }
+});
+
+/* Init defaults */
+byId('delayMs').value = 1500; byId('delayLabel').textContent='1500 ms';
+byId('delayMs').addEventListener('input', e=> byId('delayLabel').textContent = e.target.value+' ms');
+byId('ttsRate').value = 0.82; byId('rateLabel').textContent='0.82×';
+byId('ttsRate').addEventListener('input', e=> byId('rateLabel').textContent = parseFloat(e.target.value).toFixed(2)+'×');
+byId('shaddaProb').value = 0.10; byId('shaddaLbl').textContent='0.10';
+byId('shaddaProb').addEventListener('input', e=> byId('shaddaLbl').textContent = e.target.value);
+
+/* Seed example (Fātiḥah plain) — replace with Al-Baqarah and press Build */
+byId('raw').value = 'الحمد لله رب العالمين مالك يوم الدين اياك نعبد واياك نستعين اهدنا الصراط المستقيم';
+buildList();
+</script>
+</body>
+</html>
